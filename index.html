@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX MOTORS — Engineering Emotion</title>
+<style>
+:root{
+  --bg:#07070b; --bg2:#0d0d14; --surface:#12121b; --surface2:#181823;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --txt:#eef0f5; --mut:#8b8fa3; --mut2:#5e6175;
+  --red:#ff2d4a; --cyan:#18e0ff; --amber:#ffb020; --green:#36e07a;
+  --grad:linear-gradient(120deg,#ff2d4a 0%,#ffb020 50%,#18e0ff 100%);
+  --shadow:0 30px 80px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+
+/* ---------- LOADER ---------- */
+#loader{position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 45%,#15131c 0%,#07070b 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .8s ease,visibility .8s}
+#loader.gone{opacity:0;visibility:hidden;pointer-events:none}
+#loaderCanvas{position:absolute;inset:0;width:100%;height:100%}
+.loader-ui{position:relative;z-index:2;text-align:center;pointer-events:none;margin-top:38vh}
+.ld-brand{font-weight:800;letter-spacing:.42em;font-size:clamp(1.1rem,4vw,2rem);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;padding-left:.42em}
+.ld-sub{color:var(--mut);font-size:clamp(.62rem,2vw,.8rem);letter-spacing:.34em;margin-top:.6em;text-transform:uppercase}
+.ld-bar{position:relative;z-index:2;width:min(280px,70vw);height:2px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:34px}
+.ld-bar i{position:absolute;left:0;top:0;height:100%;width:0;background:var(--grad);box-shadow:0 0 18px var(--cyan)}
+.ld-pct{position:relative;z-index:2;color:var(--mut2);font-size:.72rem;letter-spacing:.2em;margin-top:12px}
+.ld-skip{position:relative;z-index:2;margin-top:26px;background:none;border:1px solid var(--line2);color:var(--mut);padding:8px 18px;border-radius:40px;font-size:.72rem;letter-spacing:.18em;cursor:pointer;pointer-events:auto;transition:.25s}
+.ld-skip:hover{color:var(--txt);border-color:var(--cyan)}
+
+/* ---------- NAV ---------- */
+nav{position:sticky;top:0;z-index:60;backdrop-filter:blur(14px);background:rgba(7,7,11,.72);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{font-weight:800;letter-spacing:.3em;font-size:1rem}
+.brand b{color:var(--red)}
+.nav-links{display:flex;gap:26px}
+.nav-links a{color:var(--mut);font-size:.86rem;letter-spacing:.06em;transition:.2s}
+.nav-links a:hover{color:var(--txt)}
+.burger{display:none;background:none;border:none;color:var(--txt);font-size:1.4rem;cursor:pointer}
+@media(max-width:760px){.nav-links{display:none}.burger{display:block}}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:clamp(520px,86vh,820px);display:flex;align-items:center;overflow:hidden}
+.hero-svg{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-glow{position:absolute;width:60vw;height:60vw;max-width:760px;max-height:760px;border-radius:50%;background:radial-gradient(circle,rgba(255,45,74,.22),rgba(24,224,255,.12) 40%,transparent 70%);filter:blur(40px);top:50%;left:50%;transform:translate(-50%,-50%);z-index:0;animation:float 9s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-46%,-54%) scale(1.08)}}
+.hero-in{position:relative;z-index:2;width:100%}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cyan);font-size:.74rem;letter-spacing:.28em;text-transform:uppercase;margin-bottom:18px}
+.eyebrow::before{content:"";width:30px;height:1px;background:var(--cyan)}
+.hero h1{font-size:clamp(2.4rem,8vw,5.4rem);line-height:.98;font-weight:800;letter-spacing:-.02em;max-width:14ch}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--mut);font-size:clamp(1rem,2.4vw,1.25rem);max-width:48ch;margin-top:22px}
+.hero-cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:40px;font-weight:600;font-size:.9rem;letter-spacing:.04em;cursor:pointer;border:1px solid transparent;transition:.25s;white-space:nowrap}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:#ff4862;box-shadow:0 12px 36px rgba(255,45,74,.4)}
+.btn-ghost{border-color:var(--line2);color:var(--txt)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.hero-stats{display:flex;gap:clamp(20px,5vw,52px);margin-top:48px;flex-wrap:wrap}
+.hero-stats .st b{display:block;font-size:clamp(1.6rem,5vw,2.6rem);font-weight:800}
+.hero-stats .st b span{color:var(--cyan)}
+.hero-stats .st small{color:var(--mut);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase}
+
+/* ---------- SECTIONS ---------- */
+section.block{padding:clamp(56px,9vw,110px) 0;border-top:1px solid var(--line)}
+.sec-head{margin-bottom:40px}
+.sec-head .tag{color:var(--cyan);font-size:.72rem;letter-spacing:.28em;text-transform:uppercase}
+.sec-head h2{font-size:clamp(1.8rem,5vw,3rem);font-weight:800;letter-spacing:-.01em;margin-top:8px;line-height:1.05}
+.sec-head p{color:var(--mut);max-width:60ch;margin-top:14px}
+.grid-2{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:880px){.grid-2{grid-template-columns:1fr}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,3vw,24px);box-shadow:var(--shadow)}
+.panel h3{font-size:1.05rem;font-weight:700;margin-bottom:6px}
+.panel .hint{color:var(--mut);font-size:.82rem;margin-bottom:14px}
+
+/* drag-vertex */
+.poly-stage{position:relative;background:radial-gradient(circle at 50% 50%,#0f0f18,#0a0a11);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#polySvg{width:100%;height:auto;display:block;touch-action:none}
+.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.readout .cell{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.readout .cell label{display:block;color:var(--mut2);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+.readout .cell b{font-size:1.15rem;font-weight:700}
+.readout .cell b.u{color:var(--cyan)}
+.coord-list{margin-top:14px;max-height:150px;overflow:auto;font-size:.74rem;color:var(--mut);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.coord-list .ci{display:flex;justify-content:space-between;padding:3px 4px;border-bottom:1px dashed var(--line)}
+.coord-list .ci:last-child{border-bottom:none}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tool-row button{flex:1;min-width:90px;background:var(--bg2);border:1px solid var(--line2);color:var(--txt);padding:10px;border-radius:8px;font-size:.78rem;cursor:pointer;transition:.2s}
+.tool-row button:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* sliders/plot */
+.plot-stage{position:relative;background:radial-gradient(circle at 50% 30%,#101019,#0a0a11);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#plotCanvas{width:100%;height:340px;display:block}
+@media(max-width:560px){#plotCanvas{height:260px}}
+.sliders{display:flex;flex-direction:column;gap:18px}
+.slider{display:grid;gap:6px}
+.slider .top{display:flex;justify-content:space-between;align-items:baseline}
+.slider .top label{color:var(--mut);font-size:.82rem;letter-spacing:.04em}
+.slider .top .val{color:var(--cyan);font-weight:700;font-size:.95rem}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:4px;background:var(--line2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--grad);cursor:pointer;box-shadow:0 0 0 4px rgba(24,224,255,.18)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:none;border-radius:50%;background:var(--red);cursor:pointer}
+.plot-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.plot-stats .cell{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.plot-stats .cell label{display:block;color:var(--mut2);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.plot-stats .cell b{font-size:1.05rem}
+
+/* step solver */
+.solve-in{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:560px){.solve-in{grid-template-columns:1fr}}
+.field label{display:block;color:var(--mut);font-size:.76rem;letter-spacing:.04em;margin-bottom:6px}
+.field .row{display:flex;align-items:center;gap:10px}
+.field .row b{min-width:74px;text-align:right;color:var(--cyan);font-size:.95rem}
+.solve-out{margin-top:18px}
+.solve-monthly{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.solve-monthly .big{font-size:clamp(2rem,7vw,3rem);font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.solve-monthly small{color:var(--mut)}
+.steps{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;opacity:0;transform:translateY(8px);transition:.45s}
+.step.show{opacity:1;transform:none}
+.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--grad);color:#0a0a0f;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.8rem}
+.step .body{flex:1}
+.step .body .t{font-weight:600;font-size:.9rem}
+.step .body .e{color:var(--cyan);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;margin-top:2px;word-break:break-word}
+
+/* catalog */
+.cat-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.cat-search{flex:1;min-width:180px;background:var(--surface);border:1px solid var(--line);border-radius:40px;padding:12px 18px;color:var(--txt);font-size:.9rem;outline:none}
+.cat-search:focus{border-color:var(--cyan)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:1px solid var(--line);color:var(--mut);padding:8px 14px;border-radius:40px;font-size:.76rem;cursor:pointer;transition:.2s}
+.chip:hover{border-color:var(--line2);color:var(--txt)}
+.chip.active{background:var(--red);border-color:var(--red);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.28s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);border-color:var(--line2);box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.card .ph{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0c0c14}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.card:hover .ph img{transform:scale(1.06)}
+.card .ph .cat{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:#fff;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:4px 9px;border-radius:20px}
+.card .pc{padding:14px 16px 16px}
+.card .pc .mk{color:var(--mut);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase}
+.card .pc .md{font-weight:700;font-size:1.02rem;margin-top:2px;line-height:1.2}
+.card .pc .pr{margin-top:8px;font-weight:800;font-size:1.15rem;color:var(--cyan)}
+.spec-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.spec-row .s{font-size:.7rem;color:var(--mut)}
+.spec-row .s b{color:var(--txt);display:block;font-size:.82rem;font-weight:600}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:50px 0}
+.pager{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:32px;flex-wrap:wrap}
+.pager button{min-width:42px;height:42px;border-radius:10px;background:var(--surface);border:1px solid var(--line);color:var(--mut);cursor:pointer;font-size:.85rem;transition:.2s}
+.pager button:hover{border-color:var(--line2);color:var(--txt)}
+.pager button.active{background:var(--red);border-color:var(--red);color:#fff}
+.pager .info{color:var(--mut2);font-size:.8rem;padding:0 12px}
+
+/* modal */
+#modal{position:fixed;inset:0;z-index:200;background:rgba(5,5,9,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.open{display:flex}
+.modal-card{background:var(--surface);border:1px solid var(--line2);border-radius:18px;max-width:820px;width:100%;max-height:90vh;overflow:auto;box-shadow:var(--shadow)}
+.modal-card .mi{width:100%;aspect-ratio:16/9;object-fit:cover;background:#0c0c14}
+.modal-body{padding:clamp(18px,4vw,30px)}
+.modal-body .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.modal-body .mh .mt .mk{color:var(--cyan);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase}
+.modal-body .mh .mt h3{font-size:clamp(1.3rem,4vw,2rem);font-weight:800;margin-top:4px}
+.modal-body .mh .pr{font-size:1.5rem;font-weight:800;color:var(--cyan);white-space:nowrap}
+.close-x{background:none;border:none;color:var(--mut);font-size:1.6rem;cursor:pointer;line-height:1}
+.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:20px}
+.spec-grid .g{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.spec-grid .g label{display:block;color:var(--mut2);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.spec-grid .g b{font-size:1rem}
+.modal-body .btn{margin-top:22px}
+
+footer{border-top:1px solid var(--line);padding:50px 0;color:var(--mut);font-size:.82rem}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer .brand{color:var(--txt)}
+</style>
+</head>
+<body>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+  <canvas id="loaderCanvas"></canvas>
+  <div class="loader-ui">
+    <div class="ld-brand">APEX&nbsp;MOTORS</div>
+    <div class="ld-sub">Engineering Emotion</div>
+  </div>
+  <div class="ld-bar"><i id="ldFill"></i></div>
+  <div class="ld-pct mono" id="ldPct">0%</div>
+  <button class="ld-skip" id="ldSkip">SKIP &rarr;</button>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">APEX<b>·</b>MOTORS</div>
+    <div class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#catalogue">Collection</a>
+      <a href="#configure">Configure</a>
+      <a href="#finance">Finance</a>
+    </div>
+    <button class="burger" id="burger">&#9776;</button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero" id="hero">
+  <svg class="hero-svg" id="heroSvg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="blobGrad" cx="50%" cy="45%" r="60%">
+        <stop offset="0%" stop-color="#ff2d4a" stop-opacity=".9"/>
+        <stop offset="45%" stop-color="#ffb020" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#18e0ff" stop-opacity=".0"/>
+      </radialGradient>
+      <filter id="blobBlur" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="14"/>
+      </filter>
+    </defs>
+    <path id="heroBlob" fill="url(#blobGrad)" filter="url(#blobBlur)" opacity="0.85"/>
+  </svg>
+  <div class="hero-glow"></div>
+  <div class="wrap hero-in">
+    <div class="eyebrow">Concept Dealership &middot; 2026</div>
+    <h1>Drive the <span>extraordinary</span>.</h1>
+    <p class="lead">A curated stable of 54 machines — from Le Mans hypercars to electric revolutionaries. Configure the geometry of performance, then finance the dream, one line at a time.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#catalogue">Browse Collection</a>
+      <a class="btn btn-ghost" href="#configure">Configure Performance</a>
+    </div>
+    <div class="hero-stats">
+      <div class="st"><b>54</b><small>Cars in stable</small></div>
+      <div class="st"><b>1,<span>578</span></b><small>Peak horsepower</small></div>
+      <div class="st"><b>1.<span>99</span>s</b><small>Fastest 0-60</small></div>
+      <div class="st"><b>$<span>3.3</span>M</b><small>Apex price</small></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CONFIGURE: DRAG-VERTEX + SLIDER PLOTS ===== -->
+<section class="block" id="configure">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="tag">Configure &middot; 01</div>
+      <h2>The geometry of going fast</h2>
+      <p>Every silhouette is a polygon. Drag the vertices to reshape the aero footprint and watch the live readouts update — area, perimeter, centroid. Then dial the power band with the sliders and see the torque curve bend in real time.</p>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:34px">
+      <div class="panel">
+        <h3>Drag-vertex aero polygon</h3>
+        <div class="hint">Drag any vertex. Add or remove points. Shoelace area updates live.</div>
+        <div class="poly-stage">
+          <svg id="polySvg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="readout" style="margin-top:14px">
+          <div class="cell"><label>Area</label><b class="u mono" id="rArea">—</b></div>
+          <div class="cell"><label>Perimeter</label><b class="u mono" id="rPeri">—</b></div>
+          <div class="cell"><label>Vertices</label><b class="mono" id="rVerts">—</b></div>
+          <div class="cell"><label>Centroid</label><b class="mono" id="rCent">—</b></div>
+        </div>
+        <div class="coord-list mono" id="coordList"></div>
+        <div class="tool-row">
+          <button id="addV">+ Add vertex</button>
+          <button id="rmV">&minus; Remove</button>
+          <button id="resetV">Reset</button>
+          <button id="presetA">Wedge</button>
+          <button id="presetB">Box</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Live coordinates &amp; insight</h3>
+        <div class="hint">Polygon math rendered from the same shoelace formula used in CAD aero analysis.</div>
+        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mut);font-size:.86rem">
+          <p style="margin-bottom:10px">The shoelace formula sums signed cross-products of consecutive vertices:</p>
+          <p class="mono" style="color:var(--cyan);font-size:.82rem">A = ½ |Σ (xᵢ·yᵢ₊₁ − xᵢ₊₁·yᵢ)|</p>
+          <p style="margin-top:12px">A lower frontal area (drag the shape narrow &amp; long) reduces aero drag roughly as <b style="color:var(--txt)">F<sub>d</sub> = ½ρC<sub>d</sub>Av²</b>. Watch the area drop as you sharpen the wedge toward a Le Mans prototype.</p>
+        </div>
+        <div class="readout" style="margin-top:14px">
+          <div class="cell"><label>Est. drag force @120mph</label><b class="mono" id="rDrag">—</b></div>
+          <div class="cell"><label>Compactness</label><b class="mono" id="rComp">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Power-band function plot</h3>
+        <div class="hint">Slider-driven curves: power &amp; torque vs RPM. Bends live as you drag.</div>
+        <div class="plot-stage">
+          <canvas id="plotCanvas"></canvas>
+        </div>
+        <div class="plot-stats">
+          <div class="cell"><label>Peak power</label><b class="mono" id="pkP">—</b></div>
+          <div class="cell"><label>Peak @ RPM</label><b class="mono" id="pkR">—</b></div>
+          <div class="cell"><label>Area (work)</label><b class="mono" id="pkA">—</b></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Tune the curve</h3>
+        <div class="hint">Each slider reshapes the engine map. Power (red) &amp; torque (amber).</div>
+        <div class="sliders">
+          <div class="slider">
+            <div class="top"><label>Peak power output</label><span class="val mono" id="vA">—</span></div>
+            <input type="range" id="sA" min="120" max="1600" step="10" value="600">
+          </div>
+          <div class="slider">
+            <div class="top"><label>Peak RPM</label><span class="val mono" id="vB">—</span></div>
+            <input type="range" id="sB" min="3000" max="12000" step="100" value="6500">
+          </div>
+          <div class="slider">
+            <div class="top"><label>Band width</label><span class="val mono" id="vC">—</span></div>
+            <input type="range" id="sC" min="800" max="6000" step="100" value="2200">
+          </div>
+          <div class="slider">
+            <div class="top"><label>Torque bias</label><span class="val mono" id="vD">—</span></div>
+            <input type="range" id="sD" min="0.3" max="1.4" step="0.01" value="0.78">
+          </div>
+          <div class="slider">
+            <div class="top"><label>Redline</label><span class="val mono" id="vE">—</span></div>
+            <input type="range" id="sE" min="5000" max="14000" step="100" value="8000">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINANCE: STEP SOLVER ===== -->
+<section class="block" id="finance">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="tag">Finance &middot; 02</div>
+      <h2>The math, revealed line by line</h2>
+      <p>An auto loan is an annuity. Set the numbers and we solve the amortization step by step — each line appears as it's derived, so you see exactly where the monthly payment comes from.</p>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Your terms</h3>
+        <div class="hint">Adjust the vehicle, deposit, rate and term. Then hit solve.</div>
+        <div class="solve-in">
+          <div class="field">
+            <label>Vehicle price ($)</label>
+            <div class="row"><input type="range" id="fPrice" min="20000" max="3300000" step="1000" value="90000" style="flex:1"></div>
+            <div class="row"><b class="mono" id="fPriceV">$90,000</b></div>
+          </div>
+          <div class="field">
+            <label>Down payment (%)</label>
+            <div class="row"><input type="range" id="fDown" min="0" max="60" step="1" value="20" style="flex:1"></div>
+            <div class="row"><b class="mono" id="fDownV">20%</b></div>
+          </div>
+          <div class="field">
+            <label>APR (%)</label>
+            <div class="row"><input type="range" id="fApr" min="0.5" max="12" step="0.1" value="5.9" style="flex:1"></div>
+            <div class="row"><b class="mono" id="fAprV">5.9%</b></div>
+          </div>
+          <div class="field">
+            <label>Term (months)</label>
+            <div class="row"><input type="range" id="fTerm" min="12" max="84" step="1" value="60" style="flex:1"></div>
+            <div class="row"><b class="mono" id="fTermV">60</b></div>
+          </div>
+        </div>
+        <div class="tool-row" style="margin-top:18px">
+          <button id="solveBtn" class="btn btn-primary" style="width:100%">Solve step by step</button>
+        </div>
+      </div>
+      <div class="panel solve-out">
+        <div class="solve-monthly">
+          <div class="big mono" id="solveMonthly">$0</div>
+          <small>/ month &middot; <span id="solveTerm">— months</span></small>
+        </div>
+        <div class="steps" id="steps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATALOGUE ===== -->
+<section class="block" id="catalogue">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="tag">Collection &middot; 03</div>
+      <h2>The stable</h2>
+      <p>54 machines across supercars, luxury, EV, SUV, muscle and classics. Filter, search, and page through — no more than ten per view.</p>
+    </div>
+    <div class="cat-bar">
+      <input class="cat-search" id="search" placeholder="Search make or model…">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="pager" id="pager"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="brand" style="margin-bottom:6px">APEX<b>·</b>MOTORS</div>
+      <div>Engineering Emotion &middot; Concept site, 2026</div>
+    </div>
+    <div style="text-align:right">
+      <div>Images via ZAI image search.</div>
+      <div>Prices &amp; specs are illustrative.</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== MODAL ===== -->
+<div id="modal">
+  <div class="modal-card">
+    <img class="mi" id="mImg" alt="">
+    <div class="modal-body">
+      <div class="mh">
+        <div class="mt">
+          <div class="mk" id="mMake"></div>
+          <h3 id="mModel"></h3>
+        </div>
+        <button class="close-x" id="mClose">&times;</button>
+      </div>
+      <div class="pr mono" id="mPrice"></div>
+      <div class="spec-grid" id="mSpecs"></div>
+      <button class="btn btn-primary" id="mFinance">Finance this car &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* APEX MOTORS — inline JS (no external libraries).
+   loader · hero morph · drag-vertex polygon · slider plots · step solver · catalogue */
+const CARS = [{"id": 1, "make": "Ferrari", "model": "SF90 Stradale", "year": 2023, "price": 507300, "body": "Hybrid Supercar", "power": 986, "accel": 2.5, "topspeed": 211, "drive": "AWD", "fuel": "Plug-in Hybrid", "color": "Rosso Corsa", "q": "Ferrari SF90 Stradale red supercar studio", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7ff35561dc34.jpg", "cat": "Supercar"}, {"id": 2, "make": "Lamborghini", "model": "Revuelto", "year": 2024, "price": 608000, "body": "Hypercar", "power": 1001, "accel": 2.5, "topspeed": 217, "drive": "AWD", "fuel": "Plug-in Hybrid", "color": "Verde Mantis", "q": "Lamborghini Revuelto green supercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/834534ff49ae.jpg", "cat": "Hypercar"}, {"id": 3, "make": "McLaren", "model": "750S", "year": 2024, "price": 324000, "body": "Supercar", "power": 740, "accel": 2.8, "topspeed": 205, "drive": "RWD", "fuel": "Gasoline", "color": "Papaya Orange", "q": "McLaren 750S orange supercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f4d7c5f93196.jpg", "cat": "Supercar"}, {"id": 4, "make": "Bugatti", "model": "Chiron", "year": 2023, "price": 3300000, "body": "Hypercar", "power": 1578, "accel": 2.4, "topspeed": 304, "drive": "AWD", "fuel": "Gasoline", "color": "Bugatti Blue", "q": "Bugatti Chiron blue hypercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/46f50bf44da7.jpg", "cat": "Hypercar"}, {"id": 5, "make": "Porsche", "model": "911 GT3 RS", "year": 2023, "price": 241600, "body": "Track Sports Car", "power": 518, "accel": 3.0, "topspeed": 184, "drive": "RWD", "fuel": "Gasoline", "color": "Shark Blue", "q": "Porsche 911 GT3 RS blue sports car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dc3c66070ba7.jpg", "cat": "Sports"}, {"id": 6, "make": "Aston Martin", "model": "Valkyrie", "year": 2023, "price": 3200000, "body": "Hypercar", "power": 1160, "accel": 2.5, "topspeed": 217, "drive": "RWD", "fuel": "Hybrid", "color": "Aston Green", "q": "Aston Martin Valkyrie green hypercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/eb51d7734f37.jpg", "cat": "Hypercar"}, {"id": 7, "make": "Pagani", "model": "Huayra", "year": 2022, "price": 2600000, "body": "Hypercar", "power": 730, "accel": 3.0, "topspeed": 238, "drive": "RWD", "fuel": "Gasoline", "color": "Carbon Silver", "q": "Pagani Huayra supercar carbon", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/cfff07e48f20.jpg", "cat": "Hypercar"}, {"id": 8, "make": "Koenigsegg", "model": "Jesko", "year": 2023, "price": 3000000, "body": "Hypercar", "power": 1600, "accel": 2.5, "topspeed": 300, "drive": "RWD", "fuel": "Gasoline", "color": "White", "q": "Koenigsegg Jesko white hypercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/7459ca8f6818.jpg", "cat": "Hypercar"}, {"id": 9, "make": "Rolls-Royce", "model": "Phantom", "year": 2023, "price": 498000, "body": "Luxury Sedan", "power": 563, "accel": 4.6, "topspeed": 155, "drive": "RWD", "fuel": "Gasoline", "color": "Black", "q": "Rolls Royce Phantom black luxury sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/e76e82a6b282.jpg", "cat": "Luxury"}, {"id": 10, "make": "Bentley", "model": "Continental GT", "year": 2024, "price": 267000, "body": "Luxury Coupe", "power": 650, "accel": 3.5, "topspeed": 208, "drive": "AWD", "fuel": "Gasoline", "color": "British Racing Green", "q": "Bentley Continental GT green coupe", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/157aca8aa4ab.jpg", "cat": "Luxury"}, {"id": 11, "make": "Mercedes-Maybach", "model": "S680", "year": 2023, "price": 230000, "body": "Ultra-Luxury Sedan", "power": 612, "accel": 4.4, "topspeed": 130, "drive": "AWD", "fuel": "Gasoline", "color": "Obsidian Black", "q": "Mercedes Maybach S680 black luxury sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f50e583fc1d6.jpg", "cat": "Luxury"}, {"id": 12, "make": "BMW", "model": "7 Series", "year": 2024, "price": 122000, "body": "Luxury Sedan", "power": 536, "accel": 4.1, "topspeed": 130, "drive": "AWD", "fuel": "Gasoline", "color": "Mineral White", "q": "BMW 7 Series white luxury sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bc38efcc044f.jpg", "cat": "Luxury"}, {"id": 13, "make": "Chevrolet", "model": "Corvette C8", "year": 2024, "price": 69000, "body": "Mid-engine Sports Car", "power": 495, "accel": 2.9, "topspeed": 194, "drive": "RWD", "fuel": "Gasoline", "color": "Torch Red", "q": "Chevrolet Corvette C8 red sports car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/36ed99c534b1.jpg", "cat": "Sports"}, {"id": 14, "make": "Nissan", "model": "GT-R", "year": 2023, "price": 113000, "body": "Sports Coupe", "power": 565, "accel": 2.9, "topspeed": 196, "drive": "AWD", "fuel": "Gasoline", "color": "Pearl White", "q": "Nissan GT-R white sports car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/c9052f0ba7f8.jpg", "cat": "Sports"}, {"id": 15, "make": "Audi", "model": "R8 V10", "year": 2023, "price": 158000, "body": "Supercar", "power": 602, "accel": 3.1, "topspeed": 205, "drive": "AWD", "fuel": "Gasoline", "color": "Sonoma Green", "q": "Audi R8 V10 green supercar", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0577299eda4a.jpg", "cat": "Supercar"}, {"id": 16, "make": "Lexus", "model": "LC 500", "year": 2023, "price": 99000, "body": "Luxury Coupe", "power": 471, "accel": 4.4, "topspeed": 168, "drive": "RWD", "fuel": "Gasoline", "color": "Structural Blue", "q": "Lexus LC 500 blue luxury coupe", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b93db3d52f60.jpg", "cat": "Luxury"}, {"id": 17, "make": "Jaguar", "model": "F-Type", "year": 2023, "price": 112000, "body": "Sports Car", "power": 575, "accel": 3.5, "topspeed": 188, "drive": "AWD", "fuel": "Gasoline", "color": "British Racing Green", "q": "Jaguar F-Type green sports car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dc6ec2102cd7.jpg", "cat": "Sports"}, {"id": 18, "make": "Toyota", "model": "Supra", "year": 2023, "price": 56000, "body": "Sports Car", "power": 382, "accel": 3.9, "topspeed": 155, "drive": "RWD", "fuel": "Gasoline", "color": "Renaissance Red", "q": "Toyota Supra red sports car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/86d26c641a39.jpg", "cat": "Sports"}, {"id": 19, "make": "BMW", "model": "M3", "year": 2024, "price": 78000, "body": "Sport Sedan", "power": 503, "accel": 3.5, "topspeed": 180, "drive": "AWD", "fuel": "Gasoline", "color": "Alpine White", "q": "BMW M3 white sport sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/45fae9d40e73.jpg", "cat": "Sedan"}, {"id": 20, "make": "Mercedes-AMG", "model": "C63", "year": 2023, "price": 85000, "body": "Sport Sedan", "power": 671, "accel": 3.3, "topspeed": 174, "drive": "AWD", "fuel": "Plug-in Hybrid", "color": "Selenite Grey", "q": "Mercedes AMG C63 grey sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8445254caaa8.jpg", "cat": "Sedan"}, {"id": 21, "make": "Audi", "model": "RS6 Avant", "year": 2023, "price": 126000, "body": "Sport Wagon", "power": 591, "accel": 3.5, "topspeed": 190, "drive": "AWD", "fuel": "Gasoline", "color": "Nardo Grey", "q": "Audi RS6 Avant grey wagon", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/0bbadf689a96.jpg", "cat": "Wagon"}, {"id": 22, "make": "Tesla", "model": "Model S Plaid", "year": 2023, "price": 90000, "body": "Electric Sedan", "power": 1020, "accel": 1.99, "topspeed": 200, "drive": "AWD", "fuel": "Electric", "color": "Midnight Silver", "q": "Tesla Model S Plaid silver sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5da4179d9650.jpg", "cat": "EV"}, {"id": 23, "make": "Tesla", "model": "Model 3", "year": 2024, "price": 40000, "body": "Electric Sedan", "power": 510, "accel": 3.1, "topspeed": 162, "drive": "AWD", "fuel": "Electric", "color": "Pearl White", "q": "Tesla Model 3 white electric sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6ddbaca2024a.jpg", "cat": "EV"}, {"id": 24, "make": "Rivian", "model": "R1T", "year": 2023, "price": 73000, "body": "Electric Truck", "power": 835, "accel": 3.0, "topspeed": 110, "drive": "AWD", "fuel": "Electric", "color": "Compass Yellow", "q": "Rivian R1T electric truck", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b2622473c7ca.jpg", "cat": "EV"}, {"id": 25, "make": "Lucid", "model": "Air", "year": 2023, "price": 87000, "body": "Electric Sedan", "power": 480, "accel": 4.5, "topspeed": 168, "drive": "RWD", "fuel": "Electric", "color": "Infinite Black", "q": "Lucid Air black electric sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/f06dcf56c07e.jpg", "cat": "EV"}, {"id": 26, "make": "Porsche", "model": "Taycan", "year": 2024, "price": 92000, "body": "Electric Sport Sedan", "power": 402, "accel": 5.1, "topspeed": 143, "drive": "RWD", "fuel": "Electric", "color": "Carrara White", "q": "Porsche Taycan white electric sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/155d6edf2e82.jpg", "cat": "EV"}, {"id": 27, "make": "Ford", "model": "Mustang Mach-E", "year": 2024, "price": 44000, "body": "Electric SUV", "power": 480, "accel": 3.5, "topspeed": 124, "drive": "AWD", "fuel": "Electric", "color": "Rapid Red", "q": "Ford Mustang Mach-E red electric SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/993ad06fb481.jpg", "cat": "EV"}, {"id": 28, "make": "Hyundai", "model": "Ioniq 5", "year": 2023, "price": 42000, "body": "Electric Crossover", "power": 320, "accel": 4.8, "topspeed": 115, "drive": "AWD", "fuel": "Electric", "color": "Cyber Grey", "q": "Hyundai Ioniq 5 grey electric crossover", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/b1159ae514a7.jpg", "cat": "EV"}, {"id": 29, "make": "Kia", "model": "EV6", "year": 2023, "price": 48000, "body": "Electric Crossover", "power": 576, "accel": 3.4, "topspeed": 135, "drive": "AWD", "fuel": "Electric", "color": "Runway Red", "q": "Kia EV6 red electric crossover", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6d905e5f40ea.jpg", "cat": "EV"}, {"id": 30, "make": "Land Rover", "model": "Range Rover Sport", "year": 2023, "price": 85000, "body": "Luxury SUV", "power": 523, "accel": 4.3, "topspeed": 155, "drive": "AWD", "fuel": "Gasoline", "color": "Santorini Black", "q": "Range Rover Sport black luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/65076d953dec.jpg", "cat": "SUV"}, {"id": 31, "make": "Mercedes-AMG", "model": "G63", "year": 2023, "price": 180000, "body": "Luxury SUV", "power": 577, "accel": 4.4, "topspeed": 149, "drive": "AWD", "fuel": "Gasoline", "color": "Obsidian Black", "q": "Mercedes G63 AMG black luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/bace18f5137d.jpg", "cat": "SUV"}, {"id": 32, "make": "BMW", "model": "X5 M", "year": 2023, "price": 122000, "body": "Performance SUV", "power": 617, "accel": 3.7, "topspeed": 177, "drive": "AWD", "fuel": "Gasoline", "color": "Alpine White", "q": "BMW X5 M white performance SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/572f20c79b89.jpg", "cat": "SUV"}, {"id": 33, "make": "Porsche", "model": "Cayenne", "year": 2024, "price": 84000, "body": "Luxury SUV", "power": 348, "accel": 5.7, "topspeed": 152, "drive": "AWD", "fuel": "Gasoline", "color": "Carrara White", "q": "Porsche Cayenne white luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/537e0e5f75cb.jpg", "cat": "SUV"}, {"id": 34, "make": "Audi", "model": "Q8", "year": 2023, "price": 79000, "body": "Luxury SUV", "power": 444, "accel": 4.7, "topspeed": 155, "drive": "AWD", "fuel": "Gasoline", "color": "Navarra Blue", "q": "Audi Q8 blue luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/a44524203533.jpg", "cat": "SUV"}, {"id": 35, "make": "Volvo", "model": "XC90", "year": 2024, "price": 57000, "body": "Luxury SUV", "power": 455, "accel": 4.8, "topspeed": 112, "drive": "AWD", "fuel": "Plug-in Hybrid", "color": "Onyx Black", "q": "Volvo XC90 black luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/9fe5709ae08e.jpg", "cat": "SUV"}, {"id": 36, "make": "Lamborghini", "model": "Urus", "year": 2023, "price": 233000, "body": "Super SUV", "power": 657, "accel": 3.1, "topspeed": 190, "drive": "AWD", "fuel": "Gasoline", "color": "Giallo Auge", "q": "Lamborghini Urus yellow SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6e5b572f48a1.jpg", "cat": "Supercar"}, {"id": 37, "make": "Bentley", "model": "Bentayga", "year": 2023, "price": 200000, "body": "Luxury SUV", "power": 542, "accel": 3.6, "topspeed": 190, "drive": "AWD", "fuel": "Gasoline", "color": "Glacier White", "q": "Bentley Bentayga white luxury SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/649f1b443dbb.jpg", "cat": "SUV"}, {"id": 38, "make": "Ford", "model": "Mustang GT", "year": 1967, "price": 145000, "body": "Classic Muscle", "power": 335, "accel": 6.2, "topspeed": 120, "drive": "RWD", "fuel": "Gasoline", "color": "Nightmist Blue", "q": "Ford Mustang 1967 classic muscle car blue", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/fe8cc79d9c39.jpg", "cat": "Muscle"}, {"id": 39, "make": "Chevrolet", "model": "Camaro", "year": 1969, "price": 95000, "body": "Classic Muscle", "power": 375, "accel": 5.8, "topspeed": 125, "drive": "RWD", "fuel": "Gasoline", "color": "Hugger Orange", "q": "Chevrolet Camaro 1969 classic orange muscle car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/8be9ea317c84.jpg", "cat": "Muscle"}, {"id": 40, "make": "Dodge", "model": "Charger", "year": 1970, "price": 110000, "body": "Classic Muscle", "power": 425, "accel": 5.4, "topspeed": 130, "drive": "RWD", "fuel": "Gasoline", "color": "Plum Crazy Purple", "q": "Dodge Charger 1970 classic purple muscle car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/3f7be8e01f0b.jpg", "cat": "Muscle"}, {"id": 41, "make": "Ford", "model": "Mustang Dark Horse", "year": 2024, "price": 60000, "body": "Modern Muscle", "power": 500, "accel": 3.7, "topspeed": 166, "drive": "RWD", "fuel": "Gasoline", "color": "Blue Ember", "q": "Ford Mustang Dark Horse blue modern muscle", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/5a9601020db7.jpg", "cat": "Muscle"}, {"id": 42, "make": "Dodge", "model": "Challenger Hellcat", "year": 2023, "price": 75000, "body": "Modern Muscle", "power": 717, "accel": 3.4, "topspeed": 199, "drive": "RWD", "fuel": "Gasoline", "color": "Hellraisin Purple", "q": "Dodge Challenger Hellcat purple muscle car", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/d06400bce693.jpg", "cat": "Muscle"}, {"id": 43, "make": "Jeep", "model": "Wrangler Rubicon", "year": 2024, "price": 50000, "body": "Off-road SUV", "power": 470, "accel": 4.5, "topspeed": 112, "drive": "4WD", "fuel": "Gasoline", "color": "Hydro Blue", "q": "Jeep Wrangler Rubicon blue off-road SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/66ab64faa6a1.jpg", "cat": "Off-Road"}, {"id": 44, "make": "Ford", "model": "Bronco", "year": 2024, "price": 48000, "body": "Off-road SUV", "power": 330, "accel": 6.2, "topspeed": 110, "drive": "4WD", "fuel": "Gasoline", "color": "Cyber Orange", "q": "Ford Bronco orange off-road SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/03913ffec50d.jpg", "cat": "Off-Road"}, {"id": 45, "make": "Land Rover", "model": "Defender", "year": 2024, "price": 64000, "body": "Off-road SUV", "power": 395, "accel": 5.7, "topspeed": 119, "drive": "AWD", "fuel": "Gasoline", "color": "Pangea Green", "q": "Land Rover Defender green off-road SUV", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/db057f2bcdef.jpg", "cat": "Off-Road"}, {"id": 46, "make": "Honda", "model": "Civic Type R", "year": 2024, "price": 45000, "body": "Hot Hatch", "power": 315, "accel": 4.9, "topspeed": 171, "drive": "FWD", "fuel": "Gasoline", "color": "Championship White", "q": "Honda Civic Type R white hot hatch", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/4f0eec40f6ed.jpg", "cat": "Hatch"}, {"id": 47, "make": "Toyota", "model": "GR Corolla", "year": 2024, "price": 37000, "body": "Hot Hatch", "power": 300, "accel": 4.9, "topspeed": 143, "drive": "AWD", "fuel": "Gasoline", "color": "Ice Cap White", "q": "Toyota GR Corolla white hot hatch", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6bedc60eebea.webp", "cat": "Hatch"}, {"id": 48, "make": "Volkswagen", "model": "Golf GTI", "year": 2024, "price": 32000, "body": "Hot Hatch", "power": 241, "accel": 5.5, "topspeed": 155, "drive": "FWD", "fuel": "Gasoline", "color": "Tornado Red", "q": "Volkswagen Golf GTI red hot hatch", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/29c52ea33b89.jpg", "cat": "Hatch"}, {"id": 49, "make": "Subaru", "model": "WRX", "year": 2024, "price": 32000, "body": "Sport Sedan", "power": 271, "accel": 5.5, "topspeed": 134, "drive": "AWD", "fuel": "Gasoline", "color": "Ice Silver", "q": "Subaru WRX silver sport sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6cf759098297.jpg", "cat": "Sedan"}, {"id": 50, "make": "Mazda", "model": "MX-5 Miata", "year": 2024, "price": 30000, "body": "Roadster", "power": 181, "accel": 6.3, "topspeed": 135, "drive": "RWD", "fuel": "Gasoline", "color": "Soul Red Crystal", "q": "Mazda MX-5 Miata red roadster", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/be1520aa2de8.jpg", "cat": "Roadster"}, {"id": 51, "make": "Mini", "model": "Cooper S", "year": 2024, "price": 30000, "body": "Compact Hatch", "power": 189, "accel": 6.6, "topspeed": 146, "drive": "FWD", "fuel": "Gasoline", "color": "British Racing Green", "q": "Mini Cooper S green compact hatch", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/15581772b3d4.jpg", "cat": "Hatch"}, {"id": 52, "make": "Hyundai", "model": "Elantra N", "year": 2023, "price": 34000, "body": "Sport Sedan", "power": 276, "accel": 5.3, "topspeed": 155, "drive": "FWD", "fuel": "Gasoline", "color": "Performance Blue", "q": "Hyundai Elantra N blue sport sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/6111d40b3412.jpg", "cat": "Sedan"}, {"id": 53, "make": "Kia", "model": "Stinger GT", "year": 2023, "price": 42000, "body": "Sport Sedan", "power": 368, "accel": 4.7, "topspeed": 167, "drive": "AWD", "fuel": "Gasoline", "color": "HiChroma Red", "q": "Kia Stinger GT red sport sedan", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/dd141f81c713.jpg", "cat": "Sedan"}, {"id": 54, "make": "Nissan", "model": "Z", "year": 2023, "price": 43000, "body": "Sports Car", "power": 400, "accel": 4.5, "topspeed": 155, "drive": "RWD", "fuel": "Gasoline", "color": "Passion Red", "q": "Nissan Z sports car red coupe", "img": "https://z-cdn.chatglm.cn/image-search-mcp/images-ppt/ddad2d302ffe.jpg", "cat": "Sports"}];
+const TOTAL = 54;
+const fmt$ = n => "$" + Math.round(n).toLocaleString("en-US");
+
+/* ---------- LOADER: ETH diamond -> F1 tyre -> car ---------- */
+const LDUR = 8000;
+const loader = document.getElementById("loader");
+const lcanvas = document.getElementById("loaderCanvas");
+const lctx = lcanvas.getContext("2d");
+const ldFill = document.getElementById("ldFill");
+const ldPct = document.getElementById("ldPct");
+let lstart = 0, loaderDone = false;
+const smooth = (t,a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x);};
+
+function sizeLoader(){
+  const d=Math.max(1,window.devicePixelRatio||1);
+  const w=innerWidth,h=innerHeight;
+  lcanvas.width=w*d; lcanvas.height=h*d;
+  lcanvas.style.width=w+"px"; lcanvas.style.height=h+"px";
+  lctx.setTransform(d,0,0,d,0,0);
+}
+function drawDiamond(cx,cy,h,rotY,a){
+  const hw=Math.abs(Math.cos(rotY))*h*0.62, front=Math.cos(rotY)>=0;
+  const top=[cx,cy-h],bot=[cx,cy+h],lef=[cx-hw,cy],rig=[cx+hw,cy];
+  const g1=lctx.createLinearGradient(cx,cy-h,cx,cy);
+  g1.addColorStop(0,front?`rgba(150,160,182,${a})`:`rgba(58,62,80,${a})`);
+  g1.addColorStop(1,front?`rgba(92,98,124,${a})`:`rgba(38,40,54,${a})`);
+  lctx.fillStyle=g1; lctx.beginPath(); lctx.moveTo(top[0],top[1]); lctx.lineTo(rig[0],rig[1]); lctx.lineTo(lef[0],lef[1]); lctx.closePath(); lctx.fill();
+  const g2=lctx.createLinearGradient(cx,cy,cx,cy+h);
+  g2.addColorStop(0,front?`rgba(70,74,98,${a})`:`rgba(28,30,42,${a})`);
+  g2.addColorStop(1,front?`rgba(38,40,58,${a})`:`rgba(18,19,28,${a})`);
+  lctx.fillStyle=g2; lctx.beginPath(); lctx.moveTo(bot[0],bot[1]); lctx.lineTo(rig[0],rig[1]); lctx.lineTo(lef[0],lef[1]); lctx.closePath(); lctx.fill();
+  lctx.strokeStyle=`rgba(24,224,255,${0.55*a})`; lctx.lineWidth=1.3;
+  lctx.beginPath(); lctx.moveTo(top[0],top[1]); lctx.lineTo(rig[0],rig[1]); lctx.lineTo(bot[0],bot[1]); lctx.lineTo(lef[0],lef[1]); lctx.closePath(); lctx.stroke();
+  lctx.strokeStyle=`rgba(255,255,255,${0.5*a})`;
+  lctx.beginPath(); lctx.moveTo(lef[0],lef[1]); lctx.lineTo(rig[0],rig[1]); lctx.stroke();
+}
+function drawTyre(cx,cy,r,rot,a,treadT){
+  if(r<=0) return;
+  lctx.save(); lctx.globalAlpha=a;
+  lctx.fillStyle="#0b0b10"; lctx.beginPath(); lctx.arc(cx,cy,r,0,Math.PI*2); lctx.fill();
+  const N=34;
+  for(let i=0;i<N;i++){
+    const ang=rot+i*(Math.PI*2/N);
+    const x1=cx+Math.cos(ang)*r,y1=cy+Math.sin(ang)*r,x2=cx+Math.cos(ang)*r*0.84,y2=cy+Math.sin(ang)*r*0.84;
+    lctx.strokeStyle=`rgba(70,72,86,${treadT})`; lctx.lineWidth=3;
+    lctx.beginPath(); lctx.moveTo(x1,y1); lctx.lineTo(x2,y2); lctx.stroke();
+  }
+  lctx.strokeStyle="rgba(130,134,152,.45)"; lctx.lineWidth=2;
+  lctx.beginPath(); lctx.arc(cx,cy,r*0.84,0,Math.PI*2); lctx.stroke();
+  const rr=r*0.6;
+  const g=lctx.createRadialGradient(cx,cy,rr*0.1,cx,cy,rr);
+  g.addColorStop(0,"rgba(190,196,210,1)"); g.addColorStop(1,"rgba(70,74,92,1)");
+  lctx.fillStyle=g; lctx.beginPath(); lctx.arc(cx,cy,rr,0,Math.PI*2); lctx.fill();
+  for(let i=0;i<5;i++){
+    const ang=rot*1.4+i*(Math.PI*2/5);
+    lctx.strokeStyle="rgba(40,42,54,.92)"; lctx.lineWidth=Math.max(2,r*0.12);
+    lctx.beginPath(); lctx.moveTo(cx,cy); lctx.lineTo(cx+Math.cos(ang)*rr*0.92,cy+Math.sin(ang)*rr*0.92); lctx.stroke();
+  }
+  lctx.fillStyle="#181a22"; lctx.beginPath(); lctx.arc(cx,cy,r*0.17,0,Math.PI*2); lctx.fill();
+  lctx.fillStyle="#ff2d4a"; lctx.beginPath(); lctx.arc(cx,cy,r*0.08,0,Math.PI*2); lctx.fill();
+  lctx.restore();
+}
+function drawCar(cx,cy,s,a,grow){
+  const w=300*s,h=72*s,wr=46*s,wy=cy+h*0.22,half=w/2*grow;
+  lctx.save(); lctx.globalAlpha=a;
+  const g=lctx.createLinearGradient(cx,cy-h,cx,cy+h);
+  g.addColorStop(0,"rgba(255,45,74,.96)"); g.addColorStop(1,"rgba(120,20,40,.96)");
+  lctx.fillStyle=g; lctx.beginPath(); lctx.moveTo(cx-half,wy);
+  lctx.quadraticCurveTo(cx-half,cy-h*0.9,cx-half*0.55,cy-h*0.96);
+  lctx.quadraticCurveTo(cx+half*0.08,cy-h*1.18,cx+half*0.5,cy-h*0.7);
+  lctx.quadraticCurveTo(cx+half,cy-h*0.18,cx+half,wy); lctx.closePath(); lctx.fill();
+  if(grow>0.4){
+    lctx.fillStyle="rgba(22,32,52,.85)"; lctx.beginPath();
+    lctx.moveTo(cx-half*0.45,cy-h*0.86);
+    lctx.quadraticCurveTo(cx+half*0.05,cy-h*1.1,cx+half*0.42,cy-h*0.72);
+    lctx.lineTo(cx+half*0.42,cy-h*0.54); lctx.lineTo(cx-half*0.45,cy-h*0.6); lctx.closePath(); lctx.fill();
+  }
+  lctx.strokeStyle="rgba(255,255,255,.25)"; lctx.lineWidth=2*s;
+  lctx.beginPath(); lctx.moveTo(cx-half*0.9,wy-h*0.1); lctx.lineTo(cx+half*0.9,wy-h*0.1); lctx.stroke();
+  lctx.restore();
+  drawTyre(cx+half-wr*0.35,wy,wr,grow*9,a,grow);
+  drawTyre(cx-half+wr*0.35,wy,wr,grow*9,a,grow);
+}
+function drawLoaderBG(t){
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H*0.42,rot=t*Math.PI*0.6;
+  lctx.save(); lctx.strokeStyle="rgba(24,224,255,0.05)"; lctx.lineWidth=1;
+  for(let i=0;i<6;i++){ const a=rot+i*Math.PI/6; lctx.beginPath(); lctx.moveTo(cx,cy);
+    lctx.lineTo(cx+Math.cos(a)*Math.max(W,H),cy+Math.sin(a)*Math.max(W,H)); lctx.stroke(); }
+  for(let i=0;i<24;i++){ const ang=t*1.2+i*(Math.PI*2/24), rad=160+60*Math.sin(t*1.5+i);
+    lctx.fillStyle=`rgba(255,255,255,${0.15*smooth(t,0,0.15)*(1-smooth(t,0.8,1))})`;
+    lctx.beginPath(); lctx.arc(cx+Math.cos(ang)*rad,cy+Math.sin(ang)*rad*0.6,1.6,0,Math.PI*2); lctx.fill(); }
+  lctx.restore();
+}
+function drawLoader(t){
+  const W=innerWidth,H=innerHeight; lctx.clearRect(0,0,W,H); drawLoaderBG(t);
+  const cx=W/2,cy=H*0.42,rot=t*Math.PI*5;
+  const dA=smooth(t,0,0.08)*(1-smooth(t,0.30,0.40));
+  const tA=smooth(t,0.30,0.40)*(1-smooth(t,0.56,0.66));
+  const cA=smooth(t,0.58,0.66)*(1-smooth(t,0.86,1.0));
+  if(dA>0.001) drawDiamond(cx,cy,120*(0.55+0.45*smooth(t,0,0.12)),rot,dA);
+  if(tA>0.001) drawTyre(cx,cy,56+78*smooth(t,0.30,0.46),rot*2.2,tA,smooth(t,0.32,0.46));
+  if(cA>0.001){ const g=smooth(t,0.58,0.74), drift=smooth(t,0.86,1.0)*50;
+    drawCar(cx+drift,cy,Math.min(1.05,0.4+0.65*g),cA,g); }
+}
+function endLoader(){ if(loaderDone) return; loaderDone=true; loader.classList.add("gone"); startSite(); setTimeout(()=>{loader.style.display="none";},900); }
+function loaderFrame(now){
+  if(!lstart) lstart=now;
+  let t=(now-lstart)/LDUR;
+  if(t>=1){ drawLoader(1); ldFill.style.width="100%"; ldPct.textContent="100%"; endLoader(); return; }
+  drawLoader(t); const pct=Math.round(t*100); ldFill.style.width=pct+"%"; ldPct.textContent=pct+"%";
+  requestAnimationFrame(loaderFrame);
+}
+document.getElementById("ldSkip").addEventListener("click", endLoader);
+
+/* ---------- HERO morphing blob ---------- */
+const heroBlob=document.getElementById("heroBlob");
+function smoothClosed(pts){ const n=pts.length; let d="M "+pts[0][0].toFixed(1)+" "+pts[0][1].toFixed(1)+" ";
+  for(let i=0;i<n;i++){ const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],p3=pts[(i+2)%n];
+    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6,c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+="C "+c1x.toFixed(1)+" "+c1y.toFixed(1)+" "+c2x.toFixed(1)+" "+c2y.toFixed(1)+" "+p2[0].toFixed(1)+" "+p2[1].toFixed(1)+" "; }
+  return d+"Z"; }
+let heroRAF=null;
+function heroFrame(now){
+  const t=now/1000,cx=600,cy=350,R=215,N=10,pts=[];
+  for(let i=0;i<N;i++){ const a=i/N*Math.PI*2+t*0.14;
+    const rr=R+75*Math.sin(t*0.7+i*1.3)+34*Math.cos(t*1.1+i*0.7);
+    pts.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*0.6]); }
+  heroBlob.setAttribute("d",smoothClosed(pts));
+  heroRAF=requestAnimationFrame(heroFrame);
+}
+
+/* ---------- DRAG-VERTEX polygon ---------- */
+const poly=document.getElementById("polySvg");
+const rArea=document.getElementById("rArea"),rPeri=document.getElementById("rPeri"),
+      rVerts=document.getElementById("rVerts"),rCent=document.getElementById("rCent"),
+      rDrag=document.getElementById("rDrag"),rComp=document.getElementById("rComp"),
+      coordList=document.getElementById("coordList");
+const VBW=600,VBH=400; let verts=[];
+const presets={ wedge:[[180,340],[120,200],[260,90],[470,80],[520,180],[470,330]], box:[[140,90],[460,90],[460,330],[140,330]] };
+function setVerts(arr){ verts=arr.map(p=>[p[0],p[1]]); renderPoly(); }
+function polyCentroid(v){
+  let cx=0,cy=0,a=0,n=v.length;
+  for(let i=0;i<n;i++){ const j=(i+1)%n, cr=v[i][0]*v[j][1]-v[j][0]*v[i][1]; a+=cr; cx+=(v[i][0]+v[j][0])*cr; cy+=(v[i][1]+v[j][1])*cr; }
+  a/=2; if(Math.abs(a)<1e-6){ let sx=0,sy=0; v.forEach(p=>{sx+=p[0];sy+=p[1];}); return [sx/v.length,sy/v.length]; }
+  return [cx/(6*a),cy/(6*a)];
+}
+function shoelace(v){ let a=0,n=v.length; for(let i=0;i<n;i++){ const j=(i+1)%n; a+=v[i][0]*v[j][1]-v[j][0]*v[i][1]; } return Math.abs(a)/2; }
+function perimeter(v){ let p=0,n=v.length; for(let i=0;i<n;i++){ const j=(i+1)%n; p+=Math.hypot(v[j][0]-v[i][0],v[j][1]-v[i][1]); } return p; }
+function renderPoly(){
+  const c=polyCentroid(verts);
+  let s=`<polygon points="${verts.map(p=>p[0].toFixed(0)+","+p[1].toFixed(0)).join(" ")}" fill="rgba(255,45,74,0.12)" stroke="#ff2d4a" stroke-width="2" stroke-linejoin="round"/>`;
+  s+=`<line x1="${c[0]-8}" y1="${c[1]}" x2="${c[0]+8}" y2="${c[1]}" stroke="#18e0ff" stroke-width="1.5"/>`;
+  s+=`<line x1="${c[0]}" y1="${c[1]-8}" x2="${c[0]}" y2="${c[1]+8}" stroke="#18e0ff" stroke-width="1.5"/>`;
+  verts.forEach((p,i)=>{ s+=`<circle class="vtx" data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="9" fill="#0d0d14" stroke="#18e0ff" stroke-width="2.5"/>`;
+    s+=`<text x="${p[0]}" y="${p[1]-14}" fill="#18e0ff" font-size="11" text-anchor="middle" font-family="ui-monospace,monospace">${i+1}</text>`; });
+  poly.innerHTML=s; updateReadouts();
+}
+function updateReadouts(){
+  const A=shoelace(verts),P=perimeter(verts),c=polyCentroid(verts);
+  rArea.textContent=A.toFixed(0)+" cm²"; rPeri.textContent=P.toFixed(0)+" cm"; rVerts.textContent=verts.length;
+  rCent.textContent=c[0].toFixed(0)+", "+c[1].toFixed(0);
+  const Am2=A/10000, F=0.5*1.225*0.30*Am2*53.6*53.6;
+  rDrag.textContent=F.toFixed(0)+" N";
+  rComp.textContent=(4*Math.PI*A/(P*P)).toFixed(3);
+  coordList.innerHTML=verts.map((p,i)=>`<div class="ci"><span>v${i+1}</span><span>${p[0].toFixed(0)} , ${p[1].toFixed(0)}</span></div>`).join("");
+}
+function clientToVB(e){ const r=poly.getBoundingClientRect(); return [Math.max(6,Math.min(VBW-6,(e.clientX-r.left)*(VBW/r.width))), Math.max(6,Math.min(VBH-6,(e.clientY-r.top)*(VBH/r.height)))]; }
+let dragI=-1;
+poly.addEventListener("pointerdown",e=>{ const t=e.target; if(t.classList&&t.classList.contains("vtx")){ dragI=+t.getAttribute("data-i"); poly.setPointerCapture(e.pointerId); e.preventDefault(); } });
+poly.addEventListener("pointermove",e=>{ if(dragI<0) return; verts[dragI]=clientToVB(e); renderPoly(); });
+poly.addEventListener("pointerup",e=>{ dragI=-1; try{poly.releasePointerCapture(e.pointerId);}catch(_){} });
+poly.addEventListener("pointercancel",()=>{dragI=-1;});
+document.getElementById("addV").onclick=()=>{ let bi=0,bl=0,n=verts.length; for(let i=0;i<n;i++){ const j=(i+1)%n,l=Math.hypot(verts[j][0]-verts[i][0],verts[j][1]-verts[i][1]); if(l>bl){bl=l;bi=i;} } const j=(bi+1)%n; verts.splice(j,0,[(verts[bi][0]+verts[j][0])/2,(verts[bi][1]+verts[j][1])/2]); renderPoly(); };
+document.getElementById("rmV").onclick=()=>{ if(verts.length>3){ verts.pop(); renderPoly(); } };
+document.getElementById("resetV").onclick=()=>setVerts(presets.wedge);
+document.getElementById("presetA").onclick=()=>setVerts(presets.wedge);
+document.getElementById("presetB").onclick=()=>setVerts(presets.box);
+
+/* ---------- SLIDER function plot ---------- */
+const plotCanvas=document.getElementById("plotCanvas"), pctx=plotCanvas.getContext("2d");
+const sA=document.getElementById("sA"),sB=document.getElementById("sB"),sC=document.getElementById("sC"),sD=document.getElementById("sD"),sE=document.getElementById("sE");
+const vA=document.getElementById("vA"),vB=document.getElementById("vB"),vC=document.getElementById("vC"),vD=document.getElementById("vD"),vE=document.getElementById("vE");
+const pkP=document.getElementById("pkP"),pkR=document.getElementById("pkR"),pkA=document.getElementById("pkA");
+const powerAt=(rpm,A,B,C)=>A*Math.exp(-((rpm-B)*(rpm-B))/(2*C*C));
+const torqueAt=(rpm,A,B,C,D)=>{const pk=B*0.62,w=C*0.78; return D*A*(rpm/pk)*Math.exp(-((rpm-pk)*(rpm-pk))/(2*w*w))*0.6;};
+function sizePlot(){ const r=plotCanvas.getBoundingClientRect(),d=Math.max(1,window.devicePixelRatio||1); plotCanvas.width=r.width*d; plotCanvas.height=r.height*d; pctx.setTransform(d,0,0,d,0,0); drawPlot(); }
+function drawPlot(){
+  const W=plotCanvas.clientWidth,H=plotCanvas.clientHeight; pctx.clearRect(0,0,W,H);
+  const A=+sA.value,B=+sB.value,C=+sC.value,D=+sD.value,E=+sE.value;
+  const padL=44,padR=14,padT=18,padB=30,pw=W-padL-padR,ph=H-padT-padB;
+  const maxP=A*1.05, maxT=torqueAt(B*0.62,A,B,C,D)*1.15;
+  pctx.strokeStyle="rgba(255,255,255,0.07)"; pctx.lineWidth=1; pctx.fillStyle="#5e6175"; pctx.font="10px ui-monospace,monospace";
+  for(let g=0;g<=5;g++){ const y=padT+ph*(g/5); pctx.beginPath(); pctx.moveTo(padL,y); pctx.lineTo(padL+pw,y); pctx.stroke(); pctx.fillText(Math.round(maxP*(1-g/5)),6,y+3); }
+  for(let g=0;g<=6;g++){ const x=padL+pw*(g/6); pctx.beginPath(); pctx.moveTo(x,padT); pctx.lineTo(x,padT+ph); pctx.stroke(); pctx.fillText((E*g/6/1000).toFixed(1)+"k",x-10,padT+ph+16); }
+  pctx.fillStyle="#8b8fa3"; pctx.font="10px sans-serif"; pctx.fillText("POWER (hp) · TORQUE (Nm)",padL,12); pctx.fillText("RPM →",padL+pw-36,H-4);
+  const N=160,pArr=[],tArr=[];
+  for(let i=0;i<=N;i++){ const rpm=E*i/N; pArr.push([padL+pw*i/N,padT+ph*(1-powerAt(rpm,A,B,C)/maxP)]); tArr.push([padL+pw*i/N,padT+ph*(1-torqueAt(rpm,A,B,C,D)/maxT)]); }
+  pctx.strokeStyle="#ffb020"; pctx.lineWidth=2.4; pctx.beginPath(); tArr.forEach((p,i)=>{i?pctx.lineTo(p[0],p[1]):pctx.moveTo(p[0],p[1]);}); pctx.stroke();
+  pctx.strokeStyle="#ff2d4a"; pctx.lineWidth=2.6; pctx.beginPath(); pArr.forEach((p,i)=>{i?pctx.lineTo(p[0],p[1]):pctx.moveTo(p[0],p[1]);}); pctx.stroke();
+  const px=padL+pw*(B/E); pctx.strokeStyle="rgba(255,45,74,.5)"; pctx.setLineDash([3,3]); pctx.beginPath(); pctx.moveTo(px,padT); pctx.lineTo(px,padT+ph); pctx.stroke(); pctx.setLineDash([]);
+  pctx.fillStyle="#ff2d4a"; pctx.beginPath(); pctx.arc(px,padT+ph*(1-A/maxP),4,0,Math.PI*2); pctx.fill();
+  let area=0; for(let i=1;i<pArr.length;i++){ const x0=pArr[i-1][0],x1=pArr[i][0],y0=padT+ph-pArr[i-1][1],y1=padT+ph-pArr[i][1]; area+=(x1-x0)*((y0+y1)/2); }
+  pkP.textContent=Math.round(A)+" hp"; pkR.textContent=Math.round(B)+" rpm"; pkA.textContent=Math.round(area/4);
+  vA.textContent=Math.round(A)+" hp"; vB.textContent=Math.round(B)+" rpm"; vC.textContent=Math.round(C)+" rpm"; vD.textContent=D.toFixed(2); vE.textContent=Math.round(E)+" rpm";
+}
+[sA,sB,sC,sD,sE].forEach(el=>el.addEventListener("input",drawPlot));
+
+/* ---------- STEP SOLVER ---------- */
+const fPrice=document.getElementById("fPrice"),fDown=document.getElementById("fDown"),fApr=document.getElementById("fApr"),fTerm=document.getElementById("fTerm");
+const fPriceV=document.getElementById("fPriceV"),fDownV=document.getElementById("fDownV"),fAprV=document.getElementById("fAprV"),fTermV=document.getElementById("fTermV");
+const solveMonthly=document.getElementById("solveMonthly"),solveTerm=document.getElementById("solveTerm"),stepsEl=document.getElementById("steps");
+function syncFinanceLabels(){ fPriceV.textContent=fmt$(+fPrice.value); fDownV.textContent=fDown.value+"%"; fAprV.textContent=(+fApr.value).toFixed(1)+"%"; fTermV.textContent=fTerm.value+" mo"; }
+[fPrice,fDown,fApr,fTerm].forEach(el=>el.addEventListener("input",syncFinanceLabels));
+let solveTimers=[];
+function clearSolve(){ solveTimers.forEach(clearTimeout); solveTimers=[]; stepsEl.innerHTML=""; }
+function addStep(n,title,expr){ const d=document.createElement("div"); d.className="step"; d.innerHTML=`<div class="n">${n}</div><div class="body"><div class="t">${title}</div><div class="e">${expr}</div></div>`; stepsEl.appendChild(d); solveTimers.push(setTimeout(()=>{ d.classList.add("show"); d.scrollIntoView({behavior:"smooth",block:"nearest"}); },0)); }
+function solve(){
+  clearSolve();
+  const price=+fPrice.value,downPct=+fDown.value,apr=+fApr.value,n=+fTerm.value;
+  const down=price*downPct/100,P=price-down,r=apr/100/12; let M,factor;
+  if(r>0){ factor=Math.pow(1+r,n); M=P*r*factor/(factor-1); } else { M=P/n; factor=1; }
+  const total=M*n,interest=total-P;
+  const seq=[ ["Loan principal","P = price − down = "+fmt$(price)+" − "+fmt$(down)+" = "+fmt$(P)],
+    ["Monthly rate","r = APR ÷ 12 = "+apr.toFixed(1)+"% ÷ 12 = "+(r*100).toFixed(4)+"%"],
+    ["Number of payments","n = "+n+" months"],
+    ["Annuity factor","(1 + r)ⁿ = (1 + "+r.toFixed(5)+")^"+n+" = "+factor.toFixed(4)],
+    ["Monthly payment formula","M = P · r · (1+r)ⁿ ÷ ((1+r)ⁿ − 1)"],
+    ["Monthly payment","M = "+fmt$(M)+" / month"],
+    ["Total paid","M × n = "+fmt$(M)+" × "+n+" = "+fmt$(total)],
+    ["Total interest","= total − principal = "+fmt$(total)+" − "+fmt$(P)+" = "+fmt$(interest)] ];
+  solveMonthly.textContent=fmt$(M); solveTerm.textContent=n+" months";
+  seq.forEach((s,idx)=> solveTimers.push(setTimeout(()=>addStep(idx+1,s[0],s[1]),650*idx)) );
+}
+document.getElementById("solveBtn").addEventListener("click",solve);
+
+/* ---------- CATALOGUE ---------- */
+const cardsEl=document.getElementById("cards"),pagerEl=document.getElementById("pager"),chipsEl=document.getElementById("chips"),searchEl=document.getElementById("search");
+const PER_PAGE=9; let curCat="All",curSearch="",curPage=1;
+const cats=["All",...Array.from(new Set(CARS.map(c=>c.cat))).sort()];
+function renderChips(){ chipsEl.innerHTML=cats.map(c=>`<button class="chip ${c===curCat?"active":""}" data-cat="${c}">${c}</button>`).join(""); }
+chipsEl.addEventListener("click",e=>{ const b=e.target.closest(".chip"); if(!b) return; curCat=b.getAttribute("data-cat"); curPage=1; renderChips(); renderCards(); });
+searchEl.addEventListener("input",e=>{ curSearch=e.target.value.toLowerCase(); curPage=1; renderCards(); });
+function filtered(){ return CARS.filter(c=>{ const okCat=curCat==="All"||c.cat===curCat; const okS=!curSearch||(c.make+" "+c.model+" "+c.body).toLowerCase().includes(curSearch); return okCat&&okS; }); }
+function cardImg(c){ return c.img?`<img loading="lazy" src="${c.img}" alt="${c.make} ${c.model}" onerror="this.parentNode.classList.add('noimg');this.remove();">`:``; }
+function renderCards(){
+  const list=filtered(), pages=Math.max(1,Math.ceil(list.length/PER_PAGE));
+  if(curPage>pages) curPage=pages;
+  const slice=list.slice((curPage-1)*PER_PAGE,curPage*PER_PAGE);
+  cardsEl.innerHTML=slice.length?slice.map(c=>`
+    <article class="card" data-id="${c.id}">
+      <div class="ph">${cardImg(c)}<span class="cat">${c.cat}</span></div>
+      <div class="pc">
+        <div class="mk">${c.make} · ${c.year}</div>
+        <div class="md">${c.model}</div>
+        <div class="pr mono">${fmt$(c.price)}</div>
+        <div class="spec-row">
+          <div class="s"><b>${c.power}</b>hp</div>
+          <div class="s"><b>${c.accel}</b>0-60s</div>
+          <div class="s"><b>${c.topspeed}</b>mph</div>
+          <div class="s"><b>${c.drive}</b></div>
+        </div>
+      </div>
+    </article>`).join(""):`<div class="empty">No cars match your search.</div>`;
+  let pg=`<button data-p="prev" ${curPage<=1?"disabled":""}>‹</button>`;
+  for(let p=1;p<=pages;p++) pg+=`<button class="${p===curPage?"active":""}" data-p="${p}">${p}</button>`;
+  pg+=`<button data-p="next" ${curPage>=pages?"disabled":""}>›</button><span class="info">Page ${curPage} / ${pages} · ${list.length} cars</span>`;
+  pagerEl.innerHTML=pg;
+}
+pagerEl.addEventListener("click",e=>{ const b=e.target.closest("button[data-p]"); if(!b||b.disabled) return; const pages=Math.max(1,Math.ceil(filtered().length/PER_PAGE)); const p=b.getAttribute("data-p"); if(p==="prev") curPage=Math.max(1,curPage-1); else if(p==="next") curPage=Math.min(pages,curPage+1); else curPage=+p; renderCards(); document.getElementById("catalogue").scrollIntoView({behavior:"smooth"}); });
+cardsEl.addEventListener("click",e=>{ const card=e.target.closest(".card"); if(!card) return; openModal(+card.getAttribute("data-id")); });
+
+/* ---------- MODAL ---------- */
+const modal=document.getElementById("modal"),mImg=document.getElementById("mImg"),mMake=document.getElementById("mMake"),mModel=document.getElementById("mModel"),mPrice=document.getElementById("mPrice"),mSpecs=document.getElementById("mSpecs"),mClose=document.getElementById("mClose"),mFinance=document.getElementById("mFinance");
+function openModal(id){
+  const c=CARS.find(x=>x.id===id); if(!c) return;
+  if(c.img){ mImg.style.display=""; mImg.src=c.img; mImg.alt=c.make+" "+c.model; mImg.onerror=()=>{mImg.style.display="none";}; } else { mImg.style.display="none"; }
+  mMake.textContent=c.make+" · "+c.year+" · "+c.cat; mModel.textContent=c.model; mPrice.textContent=fmt$(c.price);
+  mSpecs.innerHTML=[["Body",c.body],["Power",c.power+" hp"],["0-60",c.accel+" s"],["Top speed",c.topspeed+" mph"],["Drivetrain",c.drive],["Fuel",c.fuel],["Colour",c.color],["Year",c.year]].map(([k,v])=>`<div class="g"><label>${k}</label><b>${v}</b></div>`).join("");
+  mFinance.onclick=()=>{ closeModal(); fPrice.value=Math.min(3300000,Math.max(20000,c.price)); syncFinanceLabels(); document.getElementById("finance").scrollIntoView({behavior:"smooth"}); setTimeout(solve,500); };
+  modal.classList.add("open");
+}
+function closeModal(){ modal.classList.remove("open"); }
+mClose.onclick=closeModal; modal.addEventListener("click",e=>{ if(e.target===modal) closeModal(); }); document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModal(); });
+
+/* ---------- burger + boot ---------- */
+document.getElementById("burger").addEventListener("click",()=>{ const nl=document.querySelector(".nav-links"); nl.style.display=(nl.style.display==="flex")?"":"flex"; });
+function startSite(){ setVerts(presets.wedge); syncFinanceLabels(); renderChips(); renderCards(); sizePlot(); if(!heroRAF) heroRAF=requestAnimationFrame(heroFrame); }
+window.addEventListener("resize",()=>{ sizeLoader(); sizePlot(); });
+sizeLoader(); syncFinanceLabels(); renderChips(); renderCards(); sizePlot();
+requestAnimationFrame(loaderFrame);
+</script>
+</body>
+</html>
